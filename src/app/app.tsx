@@ -6,16 +6,17 @@ import QuestPage from '../pages/quest-page/quest-page';
 import BookingPage from '../pages/booking-page/booking-page';
 import MyQuestsPage from '../pages/my-quests-page/my-quests-page';
 import NotFoundPage from '../pages/not-found-page/not-found-page';
+import { AppRoute } from '../const';
 
 const App = (): React.ReactElement => (
   <Routes>
-    <Route path="/" element={<MainPage />} />
-    <Route path="/login" element={<LoginPage />} />
-    <Route path="/contacts" element={<ContactsPage />} />
-    <Route path="/quest/:id" element={<QuestPage />} />
-    <Route path="/quest/:id/booking" element={<BookingPage />} />
-    <Route path="/my-quests" element={<MyQuestsPage />} />
-    <Route path="*" element={<NotFoundPage />} />
+    <Route path={AppRoute.Main} element={<MainPage />} />
+    <Route path={AppRoute.Login} element={<LoginPage />} />
+    <Route path={AppRoute.Contacts} element={<ContactsPage />} />
+    <Route path={AppRoute.Quest} element={<QuestPage />} />
+    <Route path={AppRoute.Booking} element={<BookingPage />} />
+    <Route path={AppRoute.MyQuests} element={<MyQuestsPage />} />
+    <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
   </Routes>
 );
 
