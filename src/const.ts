@@ -5,7 +5,13 @@ enum AppRoute {
   Quest = '/quest/:id',
   Booking = '/quest/:id/booking',
   MyQuests = '/my-quests',
-  NotFound = '*',
+  NotFound = '/404',
 }
 
-export { AppRoute };
+enum AuthorizationStatus {
+  Auth = 'AUTH',
+  NoAuth = 'NO_AUTH',
+  Unknown = 'UNKNOWN',
+}
+
+export { AppRoute, AuthorizationStatus };
