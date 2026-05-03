@@ -6,8 +6,11 @@ import QuestPage from '../pages/quest-page/quest-page';
 import BookingPage from '../pages/booking-page/booking-page';
 import MyQuestsPage from '../pages/my-quests-page/my-quests-page';
 import NotFoundPage from '../pages/not-found-page/not-found-page';
-import { AppRoute, AuthorizationStatus } from '../const';
 import PrivateRoute from '../components/private-route/private-route';
+import Footer from '../components/footer/footer';
+import Header from '../components/header/header';
+
+import { AppRoute, AuthorizationStatus } from '../const';
 
 const authorizationStatus = AuthorizationStatus.NoAuth;
 
@@ -38,6 +41,12 @@ export const AppRoutes = (): React.ReactElement => (
   </Routes>
 );
 
-const App = (): React.ReactElement => <AppRoutes />;
+const App = (): React.ReactElement => (
+  <>
+    <Header authorizationStatus={authorizationStatus} />
+    <AppRoutes />
+    <Footer />
+  </>
+);
 
 export default App;
