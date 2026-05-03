@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { AppRoute } from '../../const';
+
 const NotFoundPage = (): React.ReactElement => (
   <main className="decorated-page not-found">
     <div className="decorated-page__decor" aria-hidden="true">
@@ -27,9 +30,9 @@ const NotFoundPage = (): React.ReactElement => (
         <p style={{ color: '#e6e6e6', marginBottom: '32px' }}>
           Кажется, этот квест еще не построили или вы пошли по ложному следу.
         </p>
-        <a className="btn btn--accent btn--general" href="/">
+        <Link className="btn btn--accent btn--general" to={AppRoute.Main}>
           Вернуться на главную
-        </a>
+        </Link>
       </div>
     </div>
   </main>
