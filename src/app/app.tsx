@@ -1,5 +1,5 @@
 import { Route, Routes, Navigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { AppRoute, AuthorizationStatus } from '../const';
 import MainPage from '../pages/main-page/main-page';
 import LoginPage from '../pages/login-page/login-page';
@@ -12,6 +12,8 @@ import PrivateRoute from '../components/private-route/private-route';
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
 import { getAuthorizationStatus } from '../store/user-process/selectors/selectors';
+import { setUserAuthorizationStatus } from '../store/user-process/user-process';
+import type { AppDispatch } from '../store';
 
 type AppRoutesProps = {
   authorizationStatus: AuthorizationStatus;
@@ -48,10 +50,17 @@ export const AppRoutes = ({
 
 const App = (): React.ReactElement => {
   const authorizationStatus = useSelector(getAuthorizationStatus);
+  const dispatch = useDispatch<AppDispatch>();
+  const handleLogoutClick = (): void => {
+    dispatch(setUserAuthorizationStatus(AuthorizationStatus.NoAuth));
+  };
 
   return (
     <>
-      <Header authorizationStatus={authorizationStatus} />
+      <Header
+        authorizationStatus={authorizationStatus}
+        onLogout={handleLogoutClick}
+      />
       <AppRoutes authorizationStatus={authorizationStatus} />
       <Footer />
     </>
