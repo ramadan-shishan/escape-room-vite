@@ -1,5 +1,6 @@
 import { Route, Routes, Navigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
+import { useEffect } from 'react';
 import { AppRoute, AuthorizationStatus } from '../const';
 import MainPage from '../pages/main-page/main-page';
 import LoginPage from '../pages/login-page/login-page';
@@ -63,6 +64,12 @@ const App = (): React.ReactElement => {
   const handleLogoutClick = (): void => {
     dispatch(setUserAuthorizationStatus(AuthorizationStatus.NoAuth));
   };
+
+  useEffect(() => {
+    if (authorizationStatus === AuthorizationStatus.Unknown) {
+      dispatch(setUserAuthorizationStatus(AuthorizationStatus.NoAuth));
+    }
+  }, [authorizationStatus, dispatch]);
 
   return (
     <>

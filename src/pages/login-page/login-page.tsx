@@ -1,21 +1,32 @@
-import { FormEvent } from 'react';
 import { useDispatch } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useForm, SubmitHandler } from 'react-hook-form';
 import type { AppDispatch } from '../../store';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import { setUserAuthorizationStatus } from '../../store/user-process/user-process';
+
+type LoginFormData = {
+  email: string;
+  password: string;
+  userAgreement: boolean;
+};
 
 const LoginPage = (): React.ReactElement => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const location = useLocation();
 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormData>();
+
   const from =
     (location.state as { from?: { pathname?: string } } | null)?.from
       ?.pathname ?? AppRoute.Main;
 
-  const handleLoginFormSubmit = (evt: FormEvent<HTMLFormElement>): void => {
-    evt.preventDefault();
+  const handleLoginFormSubmit: SubmitHandler<LoginFormData> = () => {
     dispatch(setUserAuthorizationStatus(AuthorizationStatus.Auth));
     navigate(from, { replace: true });
   };
@@ -39,7 +50,12 @@ const LoginPage = (): React.ReactElement => {
       </div>
       <div className="container container--size-l">
         <div className="login__form">
-          <form className="login-form" onSubmit={handleLoginFormSubmit}>
+          <form
+            className="login-form"
+            onSubmit={(evt) => {
+              void handleSubmit(handleLoginFormSubmit)(evt);
+            }}
+          >
             <div className="login-form__inner-wrapper">
               <h1 className="title title--size-s login-form__title">Вход</h1>
               <div className="login-form__inputs">
@@ -50,9 +66,14 @@ const LoginPage = (): React.ReactElement => {
                   <input
                     type="email"
                     id="email"
-                    name="email"
                     placeholder="Адрес электронной почты"
-                    required
+                    {...register('email', {
+                      required: 'Укажите email',
+                      pattern: {
+                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                        message: 'Введите корректный email',
+                      },
+                    })}
                   />
                 </div>
                 <div className="custom-input login-form__input">
@@ -62,12 +83,27 @@ const LoginPage = (): React.ReactElement => {
                   <input
                     type="password"
                     id="password"
-                    name="password"
                     placeholder="Пароль"
-                    required
+                    {...register('password', {
+                      required: 'Укажите пароль',
+                      minLength: { value: 3, message: 'Минимум 3 символа' },
+                      maxLength: { value: 15, message: 'Максимум 15 символов' },
+                      pattern: {
+                        value: /^(?=.*[A-Za-zА-Яа-яЁё])(?=.*\d).{3,15}$/,
+                        message:
+                          'Пароль: 3-15 символов, минимум 1 буква и 1 цифра',
+                      },
+                    })}
                   />
                 </div>
               </div>
+              {(errors.email || errors.password || errors.userAgreement) && (
+                <p className="login-form__error">
+                  {errors.email?.message ||
+                    errors.password?.message ||
+                    errors.userAgreement?.message}
+                </p>
+              )}
               <button
                 className="btn btn--accent btn--general login-form__submit"
                 type="submit"
@@ -79,8 +115,9 @@ const LoginPage = (): React.ReactElement => {
               <input
                 type="checkbox"
                 id="id-order-agreement"
-                name="user-agreement"
-                required
+                {...register('userAgreement', {
+                  required: 'Нужно согласиться с условиями',
+                })}
               />
               <span className="custom-checkbox__icon">
                 <svg width="20" height="17" aria-hidden="true">

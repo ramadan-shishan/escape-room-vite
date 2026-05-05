@@ -6,7 +6,7 @@ type UserProcessState = {
 };
 
 const initialState: UserProcessState = {
-  authorizationStatus: AuthorizationStatus.NoAuth,
+  authorizationStatus: AuthorizationStatus.Unknown,
 };
 
 const userProcessSlice = createSlice({
