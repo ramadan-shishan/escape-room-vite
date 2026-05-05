@@ -24,7 +24,16 @@ export const AppRoutes = ({
 }: AppRoutesProps): React.ReactElement => (
   <Routes>
     <Route path={AppRoute.Main} element={<MainPage />} />
-    <Route path={AppRoute.Login} element={<LoginPage />} />
+    <Route
+      path={AppRoute.Login}
+      element={
+        authorizationStatus === AuthorizationStatus.Auth ? (
+          <Navigate to={AppRoute.Main} replace />
+        ) : (
+          <LoginPage />
+        )
+      }
+    />
     <Route path={AppRoute.Contacts} element={<ContactsPage />} />
     <Route path={AppRoute.Quest} element={<QuestPage />} />
     <Route
