@@ -4,11 +4,6 @@ import {
   type Quest,
 } from '../types/quest';
 
-type BookedQuestData = Quest & {
-  bookingId: string;
-  bookingInfo: string;
-};
-
 const quests: Quest[] = [
   {
     id: '1',
@@ -51,52 +46,4 @@ const quests: Quest[] = [
   },
 ];
 
-const bookedQuests: BookedQuestData[] = [
-  {
-    bookingId: 'booking-1',
-    id: '2',
-    title: 'Маньяк',
-    type: QuestType.Horror,
-    level: QuestLevel.Middle,
-    peopleMin: 3,
-    peopleMax: 6,
-    imgSrc: 'img/content/maniac/maniac-size-s.jpg',
-    imgSrcSet: 'img/content/maniac/maniac-size-s@2x.jpg 2x',
-    imgWebp:
-      'img/content/maniac/maniac-size-s.webp, img/content/maniac/maniac-size-s@2x.webp 2x',
-    imgAlt: 'Мужчина в маске в тёмном переходе.',
-    bookingInfo: 'сегодня, 17:00. наб. реки Карповки 5, лит П',
-  },
-  {
-    bookingId: 'booking-2',
-    id: '4',
-    title: 'Тайны старого особняка',
-    type: QuestType.Adventure,
-    level: QuestLevel.Easy,
-    peopleMin: 2,
-    peopleMax: 3,
-    imgSrc: 'img/content/palace/palace-size-s.jpg',
-    imgSrcSet: 'img/content/palace/palace-size-s@2x.jpg 2x',
-    imgWebp:
-      'img/content/palace/palace-size-s.webp, img/content/palace/palace-size-s@2x.webp 2x',
-    imgAlt: 'Замок на возвышенности.',
-    bookingInfo: 'завтра, 17:00. наб. реки Карповки 5, лит П',
-  },
-  {
-    bookingId: 'booking-3',
-    id: '2',
-    title: 'Маньяк',
-    type: QuestType.Horror,
-    level: QuestLevel.Middle,
-    peopleMin: 3,
-    peopleMax: 6,
-    imgSrc: 'img/content/maniac/maniac-size-s.jpg',
-    imgSrcSet: 'img/content/maniac/maniac-size-s@2x.jpg 2x',
-    imgWebp:
-      'img/content/maniac/maniac-size-s.webp, img/content/maniac/maniac-size-s@2x.webp 2x',
-    imgAlt: 'Мужчина в маске в тёмном переходе.',
-    bookingInfo: 'завтра, 20:00. наб. реки Карповки 5, лит П',
-  },
-];
-
-export { quests, bookedQuests, type BookedQuestData };
+export { quests };

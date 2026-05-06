@@ -7,6 +7,7 @@ type QuestCardProps = {
   levelLabel: string;
   peopleMin: number;
   peopleMax: number;
+  peopleCount?: number;
   imgSrc: string;
   imgSrcSet: string;
   imgWebp: string;
@@ -22,6 +23,7 @@ const QuestCard = ({
   levelLabel,
   peopleMin,
   peopleMax,
+  peopleCount,
   imgSrc,
   imgSrcSet,
   imgWebp,
@@ -60,7 +62,9 @@ const QuestCard = ({
             <svg width="11" height="14" aria-hidden="true">
               <use xlinkHref="#icon-person"></use>
             </svg>
-            {peopleMin}&ndash;{peopleMax}&nbsp;чел
+            {typeof peopleCount === 'number'
+              ? `${peopleCount}\u00A0чел`
+              : `${peopleMin}\u2013${peopleMax}\u00A0чел`}
           </li>
           <li className="tags__item">
             <svg width="14" height="14" aria-hidden="true">

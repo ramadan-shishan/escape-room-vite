@@ -1,21 +1,22 @@
+import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import type { AppDispatch } from '../../store';
-import { AppRoute, AuthorizationStatus } from '../../const';
-import { setUserAuthorizationStatus } from '../../store/user-process/user-process';
+import { AppRoute } from '../../const';
+import { loginAction } from '../../store/api-actions';
 import PageDecor from '../../components/page-decor/page-decor';
 
 type LoginFormData = {
   email: string;
   password: string;
-  userAgreement: boolean;
 };
 
 const LoginPage = (): React.ReactElement => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const location = useLocation();
+  const [loginError, setLoginError] = useState<string | null>(null);
 
   const {
     register,
@@ -27,9 +28,18 @@ const LoginPage = (): React.ReactElement => {
     (location.state as { from?: { pathname?: string } } | null)?.from
       ?.pathname ?? AppRoute.Main;
 
-  const handleLoginFormSubmit: SubmitHandler<LoginFormData> = () => {
-    dispatch(setUserAuthorizationStatus(AuthorizationStatus.Auth));
-    navigate(from, { replace: true });
+  const handleLoginFormSubmit: SubmitHandler<LoginFormData> = async ({
+    email,
+    password,
+  }) => {
+    setLoginError(null);
+
+    try {
+      await dispatch(loginAction({ email, password })).unwrap();
+      navigate(from, { replace: true });
+    } catch {
+      setLoginError('Не удалось выполнить вход. Проверьте логин и пароль.');
+    }
   };
 
   return (
@@ -90,11 +100,11 @@ const LoginPage = (): React.ReactElement => {
                   />
                 </div>
               </div>
-              {(errors.email || errors.password || errors.userAgreement) && (
+              {(errors.email || errors.password || loginError) && (
                 <p className="login-form__error">
                   {errors.email?.message ||
                     errors.password?.message ||
-                    errors.userAgreement?.message}
+                    loginError}
                 </p>
               )}
               <button
@@ -108,9 +118,7 @@ const LoginPage = (): React.ReactElement => {
               <input
                 type="checkbox"
                 id="id-order-agreement"
-                {...register('userAgreement', {
-                  required: 'Нужно согласиться с условиями',
-                })}
+                defaultChecked
               />
               <span className="custom-checkbox__icon">
                 <svg width="20" height="17" aria-hidden="true">

@@ -1,6 +1,6 @@
 const QuestType = {
   All: 'all',
-  Adventure: 'adventure',
+  Adventure: 'adventures',
   Horror: 'horror',
   Mystic: 'mystic',
   Detective: 'detective',
@@ -12,7 +12,7 @@ type QuestTypeValue = (typeof QuestType)[keyof typeof QuestType];
 const QuestLevel = {
   Any: 'any',
   Easy: 'easy',
-  Middle: 'middle',
+  Middle: 'medium',
   Hard: 'hard',
 } as const;
 

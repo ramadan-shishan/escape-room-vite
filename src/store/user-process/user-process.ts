@@ -1,5 +1,6 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 import { AuthorizationStatus } from '../../const';
+import { checkAuth, loginAction, logoutAction } from '../api-actions';
 
 type UserProcessState = {
   authorizationStatus: AuthorizationStatus;
@@ -12,15 +13,28 @@ const initialState: UserProcessState = {
 const userProcessSlice = createSlice({
   name: 'userProcess',
   initialState,
-  reducers: {
-    setUserAuthorizationStatus: (
-      state,
-      action: PayloadAction<AuthorizationStatus>
-    ) => {
-      state.authorizationStatus = action.payload;
-    },
-  }
+  reducers: {},
+  extraReducers(builder) {
+    builder
+      .addCase(checkAuth.fulfilled, (state) => {
+        state.authorizationStatus = AuthorizationStatus.Auth;
+      })
+      .addCase(checkAuth.rejected, (state) => {
+        state.authorizationStatus = AuthorizationStatus.NoAuth;
+      })
+      .addCase(loginAction.fulfilled, (state) => {
+        state.authorizationStatus = AuthorizationStatus.Auth;
+      })
+      .addCase(loginAction.rejected, (state) => {
+        state.authorizationStatus = AuthorizationStatus.NoAuth;
+      })
+      .addCase(logoutAction.fulfilled, (state) => {
+        state.authorizationStatus = AuthorizationStatus.NoAuth;
+      })
+      .addCase(logoutAction.rejected, (state) => {
+        state.authorizationStatus = AuthorizationStatus.NoAuth;
+      });
+  },
 });
 
-export const { setUserAuthorizationStatus } = userProcessSlice.actions;
 export const userProcessReducer = userProcessSlice.reducer;

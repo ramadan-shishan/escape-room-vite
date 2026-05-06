@@ -12,9 +12,12 @@ import NotFoundPage from '../pages/not-found-page/not-found-page';
 import PrivateRoute from '../components/private-route/private-route';
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
-import { fetchQuests } from '../store/api-actions';
+import {
+  checkAuth,
+  fetchQuests,
+  logoutAction,
+} from '../store/api-actions';
 import { getAuthorizationStatus } from '../store/user-process/selectors/selectors';
-import { setUserAuthorizationStatus } from '../store/user-process/user-process';
 import type { AppDispatch } from '../store';
 
 type AppRoutesProps = {
@@ -63,16 +66,11 @@ const App = (): React.ReactElement => {
   const authorizationStatus = useSelector(getAuthorizationStatus);
   const dispatch = useDispatch<AppDispatch>();
   const handleLogoutClick = (): void => {
-    dispatch(setUserAuthorizationStatus(AuthorizationStatus.NoAuth));
+    void dispatch(logoutAction());
   };
 
   useEffect(() => {
-    if (authorizationStatus === AuthorizationStatus.Unknown) {
-      dispatch(setUserAuthorizationStatus(AuthorizationStatus.NoAuth));
-    }
-  }, [authorizationStatus, dispatch]);
-
-  useEffect(() => {
+    void dispatch(checkAuth());
     void dispatch(fetchQuests());
   }, [dispatch]);
 

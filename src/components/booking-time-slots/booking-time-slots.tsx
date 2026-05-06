@@ -1,11 +1,22 @@
-import type { BookingDateSection } from '../../mocks/booking-slots';
+import type { UseFormRegisterReturn } from 'react-hook-form';
 
 type BookingTimeSlotsProps = {
-  dateSections: BookingDateSection[];
+  dateSections: {
+    title: string;
+    slots: {
+      id: string;
+      value: string;
+      label: string;
+      isAvailable: boolean;
+      isDefault?: boolean;
+    }[];
+  }[];
+  dateInputRegistration: UseFormRegisterReturn;
 };
 
 const BookingTimeSlots = ({
   dateSections,
+  dateInputRegistration,
 }: BookingTimeSlotsProps): React.ReactElement => (
   <fieldset className="booking-form__section">
     <legend className="visually-hidden">Выбор даты и времени</legend>
@@ -18,11 +29,10 @@ const BookingTimeSlots = ({
               <input
                 type="radio"
                 id={slot.id}
-                name="date"
-                required
                 value={slot.value}
                 defaultChecked={slot.isDefault}
                 disabled={!slot.isAvailable}
+                {...dateInputRegistration}
               />
               <span className="custom-radio__label">{slot.label}</span>
             </label>
