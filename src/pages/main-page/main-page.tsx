@@ -1,7 +1,12 @@
 import { ChangeEvent, useState } from 'react';
+import { useSelector } from 'react-redux';
 import QuestCardsGrid from '../../components/quest-cards-grid/quest-cards-grid';
 import QuestFilters from '../../components/quest-filters/quest-filters';
-import { quests } from '../../mocks/quest-data';
+import {
+  getHasQuestsDataErrorStatus,
+  getQuests,
+  getQuestsDataLoadingStatus,
+} from '../../store/quest-process/selectors/selectors';
 import {
   QuestType,
   QuestLevel,
@@ -10,6 +15,10 @@ import {
 } from '../../types/quest';
 
 const MainPage = (): React.ReactElement => {
+  const loadedQuests = useSelector(getQuests);
+  const isQuestsDataLoading = useSelector(getQuestsDataLoadingStatus);
+  const hasQuestsDataError = useSelector(getHasQuestsDataErrorStatus);
+
   const [selectedType, setSelectedType] = useState<QuestTypeValue>(
     QuestType.All,
   );
@@ -25,7 +34,7 @@ const MainPage = (): React.ReactElement => {
     setSelectedLevel(evt.target.value as QuestLevelValue);
   };
 
-  const filteredQuests = quests.filter((quest) => {
+  const filteredQuests = loadedQuests.filter((quest) => {
     const byType =
       selectedType === QuestType.All || quest.type === selectedType;
     const byLevel =
@@ -52,11 +61,23 @@ const MainPage = (): React.ReactElement => {
             onLevelChange={handleLevelChange}
           />
         </div>
-        <h2 className="title visually-hidden">Выберите квест</h2>
-        <QuestCardsGrid
-          questCards={filteredQuests}
-          emptyMessage="По вашему запросу квестов не найдено."
-        />
+        {isQuestsDataLoading && (
+          <p className="page-content__empty">Загрузка квестов...</p>
+        )}
+        {hasQuestsDataError && (
+          <p className="page-content__empty">
+            Сервер временно недоступен. Попробуйте обновить страницу.
+          </p>
+        )}
+        {!isQuestsDataLoading && !hasQuestsDataError && (
+          <>
+            <h2 className="title visually-hidden">Выберите квест</h2>
+            <QuestCardsGrid
+              questCards={filteredQuests}
+              emptyMessage="По вашему запросу квестов не найдено."
+            />
+          </>
+        )}
       </div>
     </main>
   );

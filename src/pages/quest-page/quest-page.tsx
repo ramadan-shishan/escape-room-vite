@@ -1,52 +1,89 @@
-import { Link, generatePath } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, generatePath, useParams } from 'react-router-dom';
 import { AppRoute } from '../../const';
 import PageDecor from '../../components/page-decor/page-decor';
+import type { AppDispatch } from '../../store';
+import { fetchQuestById } from '../../store/api-actions';
+import {
+  getCurrentQuest,
+  getCurrentQuestDataLoadingStatus,
+  getHasCurrentQuestDataErrorStatus,
+} from '../../store/quest-process/selectors/selectors';
+import { QuestLevelLabel, QuestTypeLabel } from '../../types/quest';
 
 const QuestPage = (): React.ReactElement => {
-  const demoQuestId = '1';
-  const bookingPath = generatePath(AppRoute.Booking, { id: demoQuestId });
+  const { id = '' } = useParams<{ id: string }>();
+  const dispatch = useDispatch<AppDispatch>();
+  const currentQuest = useSelector(getCurrentQuest);
+  const isCurrentQuestDataLoading = useSelector(getCurrentQuestDataLoadingStatus);
+  const hasCurrentQuestDataError = useSelector(getHasCurrentQuestDataErrorStatus);
+
+  useEffect(() => {
+    if (id) {
+      void dispatch(fetchQuestById(id));
+    }
+  }, [dispatch, id]);
+
+  if (isCurrentQuestDataLoading) {
+    return (
+      <main className="decorated-page quest-page">
+        <div className="container container--size-l">
+          <p className="page-content__empty">Загрузка квеста...</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (hasCurrentQuestDataError || !currentQuest) {
+    return (
+      <main className="decorated-page quest-page">
+        <div className="container container--size-l">
+          <p className="page-content__empty">
+            Не удалось загрузить квест. Попробуйте обновить страницу.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  const bookingPath = generatePath(AppRoute.Booking, { id: currentQuest.id });
+  const questTypeLabel = QuestTypeLabel[currentQuest.type];
+  const questLevelLabel = QuestLevelLabel[currentQuest.level];
 
   return (
     <main className="decorated-page quest-page">
       <PageDecor
-        webpSrcSet="img/content/maniac/maniac-size-m.webp, img/content/maniac/maniac-size-m@2x.webp 2x"
-        imageSrc="img/content/maniac/maniac-size-m.jpg"
-        imageSrcSet="img/content/maniac/maniac-size-m@2x.jpg 2x"
+        webpSrcSet={`${currentQuest.coverImgWebp}, ${currentQuest.coverImgWebp} 2x`}
+        imageSrc={currentQuest.coverImg}
+        imageSrcSet={`${currentQuest.coverImg} 2x`}
         width={1366}
         height={768}
       />
       <div className="container container--size-l">
         <div className="quest-page__content">
           <h1 className="title title--size-l title--uppercase quest-page__title">
-            Маньяк
+            {currentQuest.title}
           </h1>
           <p className="subtitle quest-page__subtitle">
-            <span className="visually-hidden">Жанр:</span>Ужасы
+            <span className="visually-hidden">Жанр:</span>
+            {questTypeLabel}
           </p>
           <ul className="tags tags--size-l quest-page__tags">
             <li className="tags__item">
               <svg width="11" height="14" aria-hidden="true">
                 <use xlinkHref="#icon-person"></use>
               </svg>
-              3&ndash;6&nbsp;чел
+              {currentQuest.peopleMin}&ndash;{currentQuest.peopleMax}&nbsp;чел
             </li>
             <li className="tags__item">
               <svg width="14" height="14" aria-hidden="true">
                 <use xlinkHref="#icon-level"></use>
               </svg>
-              Средний
+              {questLevelLabel}
             </li>
           </ul>
-          <p className="quest-page__description">
-            В&nbsp;комнате с&nbsp;приглушённым светом несколько человек,
-            незнакомых друг с&nbsp;другом, приходят в&nbsp;себя. Никто
-            не&nbsp;помнит, что произошло прошлым вечером. Руки и&nbsp;ноги
-            связаны, но&nbsp;одному из&nbsp;вас получилось освободиться.
-            На&nbsp;стене висит пугающий таймер и&nbsp;запущен отсчёт
-            60&nbsp;минут. Сможете&nbsp;ли вы&nbsp;разобраться в&nbsp;стрессовой
-            ситуации, помочь другим, разобраться что произошло и&nbsp;выбраться
-            из&nbsp;комнаты?
-          </p>
+          <p className="quest-page__description">{currentQuest.description}</p>
           <Link
             className="btn btn--accent btn--cta quest-page__btn"
             to={bookingPath}

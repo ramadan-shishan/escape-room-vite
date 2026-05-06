@@ -1,29 +1,15 @@
 import {
   QuestLevel,
   QuestType,
-  type QuestLevelValue,
-  type QuestTypeValue,
+  type Quest,
 } from '../types/quest';
 
-type QuestCardData = {
-  id: string;
-  title: string;
-  type: QuestTypeValue;
-  level: QuestLevelValue;
-  peopleMin: number;
-  peopleMax: number;
-  imgSrc: string;
-  imgSrcSet: string;
-  imgWebp: string;
-  imgAlt: string;
-};
-
-type BookedQuestData = QuestCardData & {
+type BookedQuestData = Quest & {
   bookingId: string;
   bookingInfo: string;
 };
 
-const quests: QuestCardData[] = [
+const quests: Quest[] = [
   {
     id: '1',
     title: 'Склеп',
@@ -113,4 +99,4 @@ const bookedQuests: BookedQuestData[] = [
   },
 ];
 
-export { quests, bookedQuests, type QuestCardData, type BookedQuestData };
+export { quests, bookedQuests, type BookedQuestData };

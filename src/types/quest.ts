@@ -4,7 +4,7 @@ const QuestType = {
   Horror: 'horror',
   Mystic: 'mystic',
   Detective: 'detective',
-  SciFi: 'sciFi',
+  SciFi: 'sci-fi',
 } as const;
 
 type QuestTypeValue = (typeof QuestType)[keyof typeof QuestType];
@@ -25,10 +25,34 @@ const QuestLevelLabel: Record<QuestLevelValue, string> = {
   [QuestLevel.Hard]: 'Сложный',
 };
 
+const QuestTypeLabel: Record<QuestTypeValue, string> = {
+  [QuestType.All]: 'Все квесты',
+  [QuestType.Adventure]: 'Приключения',
+  [QuestType.Horror]: 'Ужасы',
+  [QuestType.Mystic]: 'Мистика',
+  [QuestType.Detective]: 'Детектив',
+  [QuestType.SciFi]: 'Sci-fi',
+};
+
+type Quest = {
+  id: string;
+  title: string;
+  type: QuestTypeValue;
+  level: QuestLevelValue;
+  peopleMin: number;
+  peopleMax: number;
+  imgSrc: string;
+  imgSrcSet: string;
+  imgWebp: string;
+  imgAlt: string;
+};
+
 export {
   QuestType,
   QuestLevel,
+  QuestTypeLabel,
   QuestLevelLabel,
+  type Quest,
   type QuestTypeValue,
   type QuestLevelValue,
 };

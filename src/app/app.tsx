@@ -12,6 +12,7 @@ import NotFoundPage from '../pages/not-found-page/not-found-page';
 import PrivateRoute from '../components/private-route/private-route';
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
+import { fetchQuests } from '../store/api-actions';
 import { getAuthorizationStatus } from '../store/user-process/selectors/selectors';
 import { setUserAuthorizationStatus } from '../store/user-process/user-process';
 import type { AppDispatch } from '../store';
@@ -70,6 +71,10 @@ const App = (): React.ReactElement => {
       dispatch(setUserAuthorizationStatus(AuthorizationStatus.NoAuth));
     }
   }, [authorizationStatus, dispatch]);
+
+  useEffect(() => {
+    void dispatch(fetchQuests());
+  }, [dispatch]);
 
   return (
     <>

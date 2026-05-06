@@ -1,9 +1,8 @@
 import QuestCard from '../quest-card/quest-card';
-import { QuestLevelLabel } from '../../types/quest';
-import type { QuestCardData } from '../../mocks/quest-data';
+import { QuestLevelLabel, type Quest } from '../../types/quest';
 
 type QuestCardsGridProps = {
-  questCards: QuestCardData[];
+  questCards: Quest[];
   emptyMessage: string;
 };
 
