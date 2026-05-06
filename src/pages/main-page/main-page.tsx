@@ -1,9 +1,113 @@
+import { ChangeEvent, useState } from 'react';
 import { Link, generatePath } from 'react-router-dom';
 import { AppRoute } from '../../const';
 
+const QuestType = {
+  All: 'all',
+  Adventure: 'adventure',
+  Horror: 'horror',
+  Mystic: 'mystic',
+  Detective: 'detective',
+  SciFi: 'sciFi',
+} as const;
+
+type QuestTypeValue = (typeof QuestType)[keyof typeof QuestType];
+
+const QuestLevel = {
+  Any: 'any',
+  Easy: 'easy',
+  Middle: 'middle',
+  Hard: 'hard',
+} as const;
+
+type QuestLevelValue = (typeof QuestLevel)[keyof typeof QuestLevel];
+
+const QuestLevelLabel: Record<QuestLevelValue, string> = {
+  [QuestLevel.Any]: 'Любой',
+  [QuestLevel.Easy]: 'Лёгкий',
+  [QuestLevel.Middle]: 'Средний',
+  [QuestLevel.Hard]: 'Сложный',
+};
+
+type QuestCardData = {
+  id: string;
+  title: string;
+  type: QuestTypeValue;
+  level: QuestLevelValue;
+  peopleMin: number;
+  peopleMax: number;
+  imgSrc: string;
+  imgSrcSet: string;
+  imgWebp: string;
+  imgAlt: string;
+};
+
+const quests: QuestCardData[] = [
+  {
+    id: '1',
+    title: 'Склеп',
+    type: QuestType.Horror,
+    level: QuestLevel.Hard,
+    peopleMin: 2,
+    peopleMax: 5,
+    imgSrc: 'img/content/crypt/crypt-size-s.jpg',
+    imgSrcSet: 'img/content/crypt/crypt-size-s@2x.jpg 2x',
+    imgWebp:
+      'img/content/crypt/crypt-size-s.webp, img/content/crypt/crypt-size-s@2x.webp 2x',
+    imgAlt: 'Мужчина в клетке в подземелье.',
+  },
+  {
+    id: '2',
+    title: 'Маньяк',
+    type: QuestType.Horror,
+    level: QuestLevel.Middle,
+    peopleMin: 3,
+    peopleMax: 6,
+    imgSrc: 'img/content/maniac/maniac-size-s.jpg',
+    imgSrcSet: 'img/content/maniac/maniac-size-s@2x.jpg 2x',
+    imgWebp:
+      'img/content/maniac/maniac-size-s.webp, img/content/maniac/maniac-size-s@2x.webp 2x',
+    imgAlt: 'Мужчина в маске в тёмном переходе.',
+  },
+  {
+    id: '3',
+    title: 'Ритуал',
+    type: QuestType.Mystic,
+    level: QuestLevel.Easy,
+    peopleMin: 3,
+    peopleMax: 5,
+    imgSrc: 'img/content/ritual/ritual-size-s.jpg',
+    imgSrcSet: 'img/content/ritual/ritual-size-s@2x.jpg 2x',
+    imgWebp:
+      'img/content/ritual/ritual-size-s.webp, img/content/ritual/ritual-size-s@2x.webp 2x',
+    imgAlt: 'Череп и горящая свеча в тёмном помещении.',
+  },
+];
+
 const MainPage = (): React.ReactElement => {
-  const demoQuestId = '1';
-  const questPath = generatePath(AppRoute.Quest, { id: demoQuestId });
+  const [selectedType, setSelectedType] = useState<QuestTypeValue>(
+    QuestType.All,
+  );
+  const [selectedLevel, setSelectedLevel] = useState<QuestLevelValue>(
+    QuestLevel.Any,
+  );
+
+  const handleTypeChange = (evt: ChangeEvent<HTMLInputElement>): void => {
+    setSelectedType(evt.target.value as QuestTypeValue);
+  };
+
+  const handleLevelChange = (evt: ChangeEvent<HTMLInputElement>): void => {
+    setSelectedLevel(evt.target.value as QuestLevelValue);
+  };
+
+  const filteredQuests = quests.filter((quest) => {
+    const byType =
+      selectedType === QuestType.All || quest.type === selectedType;
+    const byLevel =
+      selectedLevel === QuestLevel.Any || quest.level === selectedLevel;
+    return byType && byLevel;
+  });
+
   return (
     <main className="page-content">
       <div className="container">
@@ -21,7 +125,14 @@ const MainPage = (): React.ReactElement => {
               <legend className="visually-hidden">Тематика</legend>
               <ul className="filter__list">
                 <li className="filter__item">
-                  <input type="radio" name="type" id="all" checked />
+                  <input
+                    type="radio"
+                    name="type"
+                    id="all"
+                    value={QuestType.All}
+                    checked={selectedType === QuestType.All}
+                    onChange={handleTypeChange}
+                  />
                   <label className="filter__label" htmlFor="all">
                     <svg
                       className="filter__icon"
@@ -35,7 +146,14 @@ const MainPage = (): React.ReactElement => {
                   </label>
                 </li>
                 <li className="filter__item">
-                  <input type="radio" name="type" id="adventure" />
+                  <input
+                    type="radio"
+                    name="type"
+                    id="adventure"
+                    value={QuestType.Adventure}
+                    checked={selectedType === QuestType.Adventure}
+                    onChange={handleTypeChange}
+                  />
                   <label className="filter__label" htmlFor="adventure">
                     <svg
                       className="filter__icon"
@@ -49,7 +167,14 @@ const MainPage = (): React.ReactElement => {
                   </label>
                 </li>
                 <li className="filter__item">
-                  <input type="radio" name="type" id="horror" />
+                  <input
+                    type="radio"
+                    name="type"
+                    id="horror"
+                    value={QuestType.Horror}
+                    checked={selectedType === QuestType.Horror}
+                    onChange={handleTypeChange}
+                  />
                   <label className="filter__label" htmlFor="horror">
                     <svg
                       className="filter__icon"
@@ -63,7 +188,14 @@ const MainPage = (): React.ReactElement => {
                   </label>
                 </li>
                 <li className="filter__item">
-                  <input type="radio" name="type" id="mystic" />
+                  <input
+                    type="radio"
+                    name="type"
+                    id="mystic"
+                    value={QuestType.Mystic}
+                    checked={selectedType === QuestType.Mystic}
+                    onChange={handleTypeChange}
+                  />
                   <label className="filter__label" htmlFor="mystic">
                     <svg
                       className="filter__icon"
@@ -77,7 +209,14 @@ const MainPage = (): React.ReactElement => {
                   </label>
                 </li>
                 <li className="filter__item">
-                  <input type="radio" name="type" id="detective" />
+                  <input
+                    type="radio"
+                    name="type"
+                    id="detective"
+                    value={QuestType.Detective}
+                    checked={selectedType === QuestType.Detective}
+                    onChange={handleTypeChange}
+                  />
                   <label className="filter__label" htmlFor="detective">
                     <svg
                       className="filter__icon"
@@ -91,7 +230,14 @@ const MainPage = (): React.ReactElement => {
                   </label>
                 </li>
                 <li className="filter__item">
-                  <input type="radio" name="type" id="sciFi" />
+                  <input
+                    type="radio"
+                    name="type"
+                    id="sciFi"
+                    value={QuestType.SciFi}
+                    checked={selectedType === QuestType.SciFi}
+                    onChange={handleTypeChange}
+                  />
                   <label className="filter__label" htmlFor="sciFi">
                     <svg
                       className="filter__icon"
@@ -110,25 +256,53 @@ const MainPage = (): React.ReactElement => {
               <legend className="visually-hidden">Сложность</legend>
               <ul className="filter__list">
                 <li className="filter__item">
-                  <input type="radio" name="level" id="any" checked />
+                  <input
+                    type="radio"
+                    name="level"
+                    id="any"
+                    value={QuestLevel.Any}
+                    checked={selectedLevel === QuestLevel.Any}
+                    onChange={handleLevelChange}
+                  />
                   <label className="filter__label" htmlFor="any">
                     <span className="filter__label-text">Любой</span>
                   </label>
                 </li>
                 <li className="filter__item">
-                  <input type="radio" name="level" id="easy" />
+                  <input
+                    type="radio"
+                    name="level"
+                    id="easy"
+                    value={QuestLevel.Easy}
+                    checked={selectedLevel === QuestLevel.Easy}
+                    onChange={handleLevelChange}
+                  />
                   <label className="filter__label" htmlFor="easy">
                     <span className="filter__label-text">Лёгкий</span>
                   </label>
                 </li>
                 <li className="filter__item">
-                  <input type="radio" name="level" id="middle" />
+                  <input
+                    type="radio"
+                    name="level"
+                    id="middle"
+                    value={QuestLevel.Middle}
+                    checked={selectedLevel === QuestLevel.Middle}
+                    onChange={handleLevelChange}
+                  />
                   <label className="filter__label" htmlFor="middle">
                     <span className="filter__label-text">Средний</span>
                   </label>
                 </li>
                 <li className="filter__item">
-                  <input type="radio" name="level" id="hard" />
+                  <input
+                    type="radio"
+                    name="level"
+                    id="hard"
+                    value={QuestLevel.Hard}
+                    checked={selectedLevel === QuestLevel.Hard}
+                    onChange={handleLevelChange}
+                  />
                   <label className="filter__label" htmlFor="hard">
                     <span className="filter__label-text">Сложный</span>
                   </label>
@@ -139,424 +313,46 @@ const MainPage = (): React.ReactElement => {
         </div>
         <h2 className="title visually-hidden">Выберите квест</h2>
         <div className="cards-grid">
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/crypt/crypt-size-s.webp, img/content/crypt/crypt-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/crypt/crypt-size-s.jpg"
-                  srcSet="img/content/crypt/crypt-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Мужчина в клетке в подземелье."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  Склеп
-                </Link>
+          {filteredQuests.map((quest) => {
+            const questPath = generatePath(AppRoute.Quest, { id: quest.id });
+            return (
+              <div className="quest-card" key={quest.id}>
+                <div className="quest-card__img">
+                  <picture>
+                    <source type="image/webp" srcSet={quest.imgWebp} />
+                    <img
+                      src={quest.imgSrc}
+                      srcSet={quest.imgSrcSet}
+                      width="344"
+                      height="232"
+                      alt={quest.imgAlt}
+                    />
+                  </picture>
+                </div>
+                <div className="quest-card__content">
+                  <div className="quest-card__info-wrapper">
+                    <Link className="quest-card__link" to={questPath}>
+                      {quest.title}
+                    </Link>
+                  </div>
+                  <ul className="tags quest-card__tags">
+                    <li className="tags__item">
+                      <svg width="11" height="14" aria-hidden="true">
+                        <use xlinkHref="#icon-person"></use>
+                      </svg>
+                      {quest.peopleMin}&ndash;{quest.peopleMax}&nbsp;чел
+                    </li>
+                    <li className="tags__item">
+                      <svg width="14" height="14" aria-hidden="true">
+                        <use xlinkHref="#icon-level"></use>
+                      </svg>
+                      {QuestLevelLabel[quest.level]}
+                    </li>
+                  </ul>
+                </div>
               </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  2&ndash;5&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Сложный
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/maniac/maniac-size-s.webp, img/content/maniac/maniac-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/maniac/maniac-size-s.jpg"
-                  srcSet="img/content/maniac/maniac-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Мужчина в маске в тёмном переходе."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  Маньяк
-                </Link>
-              </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  3&ndash;6&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Средний
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/ritual/ritual-size-s.webp, img/content/ritual/ritual-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/ritual/ritual-size-s.jpg"
-                  srcSet="img/content/ritual/ritual-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Череп и горящая свеча в тёмном помещении."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  Ритуал
-                </Link>
-              </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  3&ndash;5&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Лёгкий
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/ghosts/ghosts-size-s.webp, img/content/ghosts/ghosts-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/ghosts/ghosts-size-s.jpg"
-                  srcSet="img/content/ghosts/ghosts-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Силует девушки за стеклом."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  История призраков
-                </Link>
-              </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  5&ndash;6&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Лёгкий
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/palace/palace-size-s.webp, img/content/palace/palace-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/palace/palace-size-s.jpg"
-                  srcSet="img/content/palace/palace-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Замок на возвышенности."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  Тайны старого особняка
-                </Link>
-              </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  2&ndash;3&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Лёгкий
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/hut/hut-size-s.webp, img/content/hut/hut-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/hut/hut-size-s.jpg"
-                  srcSet="img/content/hut/hut-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Череп животного в руках девушки."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  Хижина в&nbsp;лесу
-                </Link>
-              </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  4&ndash;7&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Средний
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/experiment/experiment-size-s.webp, img/content/experiment/experiment-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/experiment/experiment-size-s.jpg"
-                  srcSet="img/content/experiment/experiment-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Производственный цех."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  Фатальный эксперимент
-                </Link>
-              </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  4&ndash;7&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Сложный
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/metro/metro-size-s.webp, img/content/metro/metro-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/metro/metro-size-s.jpg"
-                  srcSet="img/content/metro/metro-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Мужчина на фоне кирпичной стены."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  Метро 2033
-                </Link>
-              </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  6&ndash;8&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Средний
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/loft/loft-size-s.webp, img/content/loft/loft-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/loft/loft-size-s.jpg"
-                  srcSet="img/content/loft/loft-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Фотоапарат, очки и канцелярские предметы на фоне карты."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  Старый чердак
-                </Link>
-              </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  2&ndash;3&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Лёгкий
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/frontier/frontier-size-s.webp, img/content/frontier/frontier-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/frontier/frontier-size-s.jpg"
-                  srcSet="img/content/frontier/frontier-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Застрявшая машина с надписью Help на боку."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  Последний рубеж
-                </Link>
-              </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  4&ndash;7&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Средний
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="quest-card">
-            <div className="quest-card__img">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="img/content/mars/mars-size-s.webp, img/content/mars/mars-size-s@2x.webp 2x"
-                />
-                <img
-                  src="img/content/mars/mars-size-s.jpg"
-                  srcSet="img/content/mars/mars-size-s@2x.jpg 2x"
-                  width="344"
-                  height="232"
-                  alt="Сюрреалистичное изображение человека."
-                />
-              </picture>
-            </div>
-            <div className="quest-card__content">
-              <div className="quest-card__info-wrapper">
-                <Link className="quest-card__link" to={questPath}>
-                  Марс-2056
-                </Link>
-              </div>
-              <ul className="tags quest-card__tags">
-                <li className="tags__item">
-                  <svg width="11" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-person"></use>
-                  </svg>
-                  2&ndash;4&nbsp;чел
-                </li>
-                <li className="tags__item">
-                  <svg width="14" height="14" aria-hidden="true">
-                    <use xlinkHref="#icon-level"></use>
-                  </svg>
-                  Лёгкий
-                </li>
-              </ul>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
     </main>
