@@ -1,5 +1,6 @@
 import { Link, generatePath } from 'react-router-dom';
 import { AppRoute } from '../../const';
+import PageDecor from '../../components/page-decor/page-decor';
 
 const QuestPage = (): React.ReactElement => {
   const demoQuestId = '1';
@@ -7,21 +8,13 @@ const QuestPage = (): React.ReactElement => {
 
   return (
     <main className="decorated-page quest-page">
-      <div className="decorated-page__decor" aria-hidden="true">
-        <picture>
-          <source
-            type="image/webp"
-            srcSet="img/content/maniac/maniac-size-m.webp, img/content/maniac/maniac-size-m@2x.webp 2x"
-          />
-          <img
-            src="img/content/maniac/maniac-size-m.jpg"
-            srcSet="img/content/maniac/maniac-size-m@2x.jpg 2x"
-            width="1366"
-            height="768"
-            alt=""
-          />
-        </picture>
-      </div>
+      <PageDecor
+        webpSrcSet="img/content/maniac/maniac-size-m.webp, img/content/maniac/maniac-size-m@2x.webp 2x"
+        imageSrc="img/content/maniac/maniac-size-m.jpg"
+        imageSrcSet="img/content/maniac/maniac-size-m@2x.jpg 2x"
+        width={1366}
+        height={768}
+      />
       <div className="container container--size-l">
         <div className="quest-page__content">
           <h1 className="title title--size-l title--uppercase quest-page__title">

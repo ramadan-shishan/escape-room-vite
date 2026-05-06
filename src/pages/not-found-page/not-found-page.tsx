@@ -1,23 +1,16 @@
 import { Link } from 'react-router-dom';
 import { AppRoute } from '../../const';
+import PageDecor from '../../components/page-decor/page-decor';
 
 const NotFoundPage = (): React.ReactElement => (
   <main className="decorated-page not-found">
-    <div className="decorated-page__decor" aria-hidden="true">
-      <picture>
-        <source
-          type="image/webp"
-          srcSet="img/content/maniac/maniac-size-m.webp, img/content/maniac/maniac-size-m@2x.webp 2x"
-        />
-        <img
-          src="img/content/maniac/maniac-size-m.jpg"
-          srcSet="img/content/maniac/maniac-size-m@2x.jpg 2x"
-          width="1366"
-          height="768"
-          alt=""
-        />
-      </picture>
-    </div>
+    <PageDecor
+      webpSrcSet="img/content/maniac/maniac-size-m.webp, img/content/maniac/maniac-size-m@2x.webp 2x"
+      imageSrc="img/content/maniac/maniac-size-m.jpg"
+      imageSrcSet="img/content/maniac/maniac-size-m@2x.jpg 2x"
+      width={1366}
+      height={768}
+    />
     <div className="container container--size-l">
       <div
         className="not-found__content"
