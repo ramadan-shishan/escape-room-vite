@@ -1,4 +1,8 @@
 import PageDecor from '../../components/page-decor/page-decor';
+import Map, { type MapPoint } from '../../components/map/map';
+
+const CONTACTS_LOCATION: [number, number] = [59.968322, 30.317359];
+const CONTACTS_POINTS: MapPoint[] = [{ id: 'office', coords: CONTACTS_LOCATION }];
 
 const ContactsPage = (): React.ReactElement => (
   <main className="page-content decorated-page">
@@ -52,7 +56,11 @@ const ContactsPage = (): React.ReactElement => (
         </dl>
         <div className="contacts__map">
           <div className="map">
-            <div className="map__container"></div>
+            <Map
+              center={CONTACTS_LOCATION}
+              points={CONTACTS_POINTS}
+              zoom={16}
+            />
           </div>
         </div>
       </div>

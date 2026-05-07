@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppRoute } from '../../const';
+import Map, { type MapPoint } from '../../components/map/map';
 import PageDecor from '../../components/page-decor/page-decor';
 import BookingTimeSlots from '../../components/booking-time-slots/booking-time-slots';
 import type { AppDispatch } from '../../store';
@@ -66,6 +67,12 @@ const BookingPage = (): React.ReactElement => {
 
   const selectedPlace =
     places.find((place) => place.id === selectedPlaceId) ?? null;
+  const mapPoints: MapPoint[] = places.map((place) => ({
+    id: place.id,
+    coords: place.coords,
+  }));
+  const mapCenter =
+    selectedPlace?.coords ?? places[0]?.coords ?? [59.968322, 30.317359];
 
   const dateSections = selectedPlace
     ? (() => {
@@ -159,7 +166,13 @@ const BookingPage = (): React.ReactElement => {
         <div className="page-content__item">
           <div className="booking-map">
             <div className="map">
-              <div className="map__container"></div>
+              <Map
+                center={mapCenter}
+                points={mapPoints}
+                zoom={16}
+                activePointId={selectedPlaceId ?? undefined}
+                onMarkerClick={(placeId) => setSelectedPlaceId(placeId)}
+              />
             </div>
             <p className="booking-map__address">
               {selectedPlace
