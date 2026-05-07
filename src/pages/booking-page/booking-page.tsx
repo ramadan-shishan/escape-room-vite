@@ -29,6 +29,26 @@ type BookingFormData = {
   userAgreement: boolean;
 };
 
+const getPhoneDigits = (value: string): string => value.replace(/\D/g, '');
+
+const normalizePhone = (value: string): string | null => {
+  let digits = getPhoneDigits(value);
+
+  if (digits.length === 11 && digits.startsWith('8')) {
+    digits = `7${digits.slice(1)}`;
+  }
+
+  if (digits.length === 10) {
+    digits = `7${digits}`;
+  }
+
+  if (digits.length !== 11 || !digits.startsWith('7')) {
+    return null;
+  }
+
+  return `+7 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9, 11)}`;
+};
+
 const BookingPage = (): React.ReactElement => {
   const { id = '' } = useParams<{ id: string }>();
   const dispatch = useDispatch<AppDispatch>();
@@ -45,6 +65,7 @@ const BookingPage = (): React.ReactElement => {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<BookingFormData>({
     defaultValues: {
@@ -117,6 +138,12 @@ const BookingPage = (): React.ReactElement => {
 
     const [rawDate, rawTime] = formData.date.split('-');
     const date: BookingDate = rawDate === 'tomorrow' ? 'tomorrow' : 'today';
+    const normalizedPhone = normalizePhone(formData.tel);
+
+    if (!normalizedPhone) {
+      setBookingSubmitError('Введите корректный телефон');
+      return;
+    }
 
     setBookingSubmitError(null);
 
@@ -128,7 +155,7 @@ const BookingPage = (): React.ReactElement => {
           date,
           time: rawTime,
           contactPerson: formData.name,
-          phone: formData.tel,
+          phone: normalizedPhone,
           withChildren: Boolean(formData.children),
           peopleCount: formData.person,
         }),
@@ -143,6 +170,16 @@ const BookingPage = (): React.ReactElement => {
 
   const dateInputRegistration = register('date', {
     required: 'Выберите дату и время бронирования',
+  });
+  const telInputRegistration = register('tel', {
+    required: 'Введите телефон',
+    validate: (value) => {
+      const normalizedValue = normalizePhone(value);
+      return (
+        normalizedValue !== null ||
+        'Телефон: +7 (000) 000-00-00, +7(000)000-00-00 или 89990000000'
+      );
+    },
   });
 
   return (
@@ -231,13 +268,19 @@ const BookingPage = (): React.ReactElement => {
                   type="tel"
                   id="tel"
                   placeholder="+7 (000) 000-00-00"
-                  {...register('tel', {
-                    required: 'Введите телефон',
-                    pattern: {
-                      value: /^\+7\s\(\d{3}\)\s\d{3}-\d{2}-\d{2}$/,
-                      message: 'Телефон должен быть в формате +7 (000) 000-00-00',
-                    },
-                  })}
+                  inputMode="tel"
+                  {...telInputRegistration}
+                  onBlur={(event) => {
+                    telInputRegistration.onBlur(event);
+                    const normalizedValue = normalizePhone(
+                      event.currentTarget.value,
+                    );
+                    if (normalizedValue) {
+                      setValue('tel', normalizedValue, {
+                        shouldValidate: true,
+                      });
+                    }
+                  }}
                 />
               </div>
               <div className="custom-input booking-form__input">
