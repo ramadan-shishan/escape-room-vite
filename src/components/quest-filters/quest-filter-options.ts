@@ -3,7 +3,7 @@ import {
   QuestType,
   type QuestLevelValue,
   type QuestTypeValue,
-} from '../types/quest';
+} from '../../types/quest';
 
 type QuestTypeOption = {
   id: string;

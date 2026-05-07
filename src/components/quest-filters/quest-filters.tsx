@@ -3,7 +3,7 @@ import QuestFilterItem from '../quest-filter-item/quest-filter-item';
 import {
   questLevelOptions,
   questTypeOptions,
-} from '../../mocks/quest-filter-options';
+} from './quest-filter-options';
 import { type QuestLevelValue, type QuestTypeValue } from '../../types/quest';
 
 type QuestFiltersProps = {
