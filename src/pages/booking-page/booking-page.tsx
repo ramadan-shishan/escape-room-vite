@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FocusEvent, type FormEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -168,6 +168,16 @@ const BookingPage = (): React.ReactElement => {
     }
   };
 
+  const handleMapMarkerClick = (placeId: string): void => {
+    setSelectedPlaceId(placeId);
+  };
+
+  const handleBookingPageFormSubmit = (
+    event: FormEvent<HTMLFormElement>,
+  ): void => {
+    void handleSubmit(handleBookingFormSubmit)(event);
+  };
+
   const dateInputRegistration = register('date', {
     required: 'Выберите дату и время бронирования',
   });
@@ -181,6 +191,16 @@ const BookingPage = (): React.ReactElement => {
       );
     },
   });
+
+  const handleTelInputBlur = (event: FocusEvent<HTMLInputElement>): void => {
+    telInputRegistration.onBlur(event);
+    const normalizedValue = normalizePhone(event.currentTarget.value);
+    if (normalizedValue) {
+      setValue('tel', normalizedValue, {
+        shouldValidate: true,
+      });
+    }
+  };
 
   return (
     <main className="page-content decorated-page">
@@ -208,7 +228,7 @@ const BookingPage = (): React.ReactElement => {
                 points={mapPoints}
                 zoom={16}
                 activePointId={selectedPlaceId ?? undefined}
-                onMarkerClick={(placeId) => setSelectedPlaceId(placeId)}
+                onMarkerClick={handleMapMarkerClick}
               />
             </div>
             <p className="booking-map__address">
@@ -227,12 +247,7 @@ const BookingPage = (): React.ReactElement => {
           </p>
         )}
         {!isBookingDataLoading && !hasBookingDataError && selectedPlace && (
-          <form
-            className="booking-form"
-            onSubmit={(evt) => {
-              void handleSubmit(handleBookingFormSubmit)(evt);
-            }}
-          >
+          <form className="booking-form" onSubmit={handleBookingPageFormSubmit}>
             <BookingTimeSlots
               dateSections={dateSections}
               dateInputRegistration={dateInputRegistration}
@@ -270,17 +285,7 @@ const BookingPage = (): React.ReactElement => {
                   placeholder="+7 (000) 000-00-00"
                   inputMode="tel"
                   {...telInputRegistration}
-                  onBlur={(event) => {
-                    telInputRegistration.onBlur(event);
-                    const normalizedValue = normalizePhone(
-                      event.currentTarget.value,
-                    );
-                    if (normalizedValue) {
-                      setValue('tel', normalizedValue, {
-                        shouldValidate: true,
-                      });
-                    }
-                  }}
+                  onBlur={handleTelInputBlur}
                 />
               </div>
               <div className="custom-input booking-form__input">

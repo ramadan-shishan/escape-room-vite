@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useDispatch } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useForm, SubmitHandler } from 'react-hook-form';
@@ -42,6 +42,12 @@ const LoginPage = (): React.ReactElement => {
     }
   };
 
+  const handleLoginPageFormSubmit = (
+    event: FormEvent<HTMLFormElement>,
+  ): void => {
+    void handleSubmit(handleLoginFormSubmit)(event);
+  };
+
   return (
     <main className="decorated-page login">
       <PageDecor
@@ -53,12 +59,7 @@ const LoginPage = (): React.ReactElement => {
       />
       <div className="container container--size-l">
         <div className="login__form">
-          <form
-            className="login-form"
-            onSubmit={(evt) => {
-              void handleSubmit(handleLoginFormSubmit)(evt);
-            }}
-          >
+          <form className="login-form" onSubmit={handleLoginPageFormSubmit}>
             <div className="login-form__inner-wrapper">
               <h1 className="title title--size-s login-form__title">Вход</h1>
               <div className="login-form__inputs">

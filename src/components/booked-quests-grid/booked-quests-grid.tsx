@@ -25,9 +25,10 @@ const BookedQuestsGrid = ({
         imgSrcSet={quest.imgSrcSet}
         imgWebp={quest.imgWebp}
         imgAlt={quest.imgAlt}
+        reservationId={quest.reservationId}
         bookingInfo={`${quest.reservationDate === 'today' ? 'сегодня' : 'завтра'}, ${quest.reservationTime}. ${quest.reservationAddress}`}
         showCancelButton
-        onCancelClick={() => onCancelClick(quest.reservationId)}
+        onCancelClick={onCancelClick}
       />
     ))}
   </div>

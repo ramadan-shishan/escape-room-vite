@@ -14,7 +14,8 @@ type QuestCardProps = {
   imgAlt: string;
   bookingInfo?: string;
   showCancelButton?: boolean;
-  onCancelClick?: () => void;
+  reservationId?: string;
+  onCancelClick?: (reservationId: string) => void;
 };
 
 const QuestCard = ({
@@ -30,9 +31,17 @@ const QuestCard = ({
   imgAlt,
   bookingInfo,
   showCancelButton,
+  reservationId,
   onCancelClick,
 }: QuestCardProps): React.ReactElement => {
   const questPath = generatePath(AppRoute.Quest, { id });
+  const handleCancelButtonClick = (): void => {
+    if (!onCancelClick || !reservationId) {
+      return;
+    }
+
+    onCancelClick(reservationId);
+  };
 
   return (
     <div className="quest-card">
@@ -77,7 +86,7 @@ const QuestCard = ({
           <button
             className="btn btn--accent btn--secondary quest-card__btn"
             type="button"
-            onClick={onCancelClick}
+            onClick={handleCancelButtonClick}
           >
             Отменить
           </button>
